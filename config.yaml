@@ -1,0 +1,35 @@
+# VoxKey settings — edit, then restart VoxKey.
+
+# ---- Push-to-talk key -------------------------------------------------------
+# What you hold to talk. Examples:
+#   alt_r   right Alt            alt_l   left Alt
+#   ctrl_r  right Ctrl           cmd     Mac Command key
+#   f8      a function key       caps_lock
+#   space   spacebar             `       a single character (backtick)
+# A mouse side-button / foot pedal / Stream Deck key works too, as long as you
+# set that device to send one of these keystrokes (do that in the device's own
+# software, then put that key here).
+hotkey: alt_r
+
+# "hold"   = push-to-talk: record while held, type on release  (recommended)
+# "toggle" = press once to start, press again to stop
+mode: hold
+
+# ---- Speech engine ----------------------------------------------------------
+# "local"  = runs on your machine, fully offline, free, private  (recommended)
+# "openai" = cloud, needs openai_api_key below (more accurate on weak PCs)
+backend: local
+
+# Local model size. Bigger = more accurate but slower / more RAM.
+#   tiny.en   fastest, fine for short chat
+#   base.en   good balance (default)
+#   small.en  noticeably better
+#   medium / large-v3   best, want a GPU
+model: base.en
+
+language: en
+min_seconds: 0.3     # ignore accidental taps shorter than this
+type_delay: 0.004    # pause between typed characters; raise if a game drops letters
+
+# Only used when backend is "openai":
+openai_api_key: ""

@@ -1,0 +1,11 @@
+# Core engine
+pynput>=1.7            # global hotkey + typing into the focused field
+sounddevice>=0.4       # captures your current microphone
+numpy>=1.24
+pyyaml>=6.0
+
+# Local, offline speech-to-text (default backend)
+faster-whisper>=1.0    # runs Whisper on-device; audio never leaves the machine
+
+# Optional cloud backend — only needed if you set backend: openai in config.yaml
+# openai>=1.0

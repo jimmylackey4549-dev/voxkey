@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# VoxKey local stuff
+*.wav
+models/
+.DS_Store
+
+# Build output
+build/
+dist/
+*.spec
