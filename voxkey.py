@@ -72,15 +72,34 @@ def build_matcher(hotkey: str):
     caps_lock, ...) or a single character ("v", "`", etc.).
     """
     name = hotkey.strip().lower()
-    special = getattr(keyboard.Key, name, None)
 
-    if special is not None:
-        base = name.rstrip("_lr")  # treat alt_l / alt_r / alt as the same family
+    # Modifier keys arrive in left/right (and AltGr) variants. Group them so a
+    # config value like "alt_r" also matches what Windows really reports for the
+    # right Alt key, which is often "alt_gr".
+    families = {
+        "alt":     {"alt", "alt_l", "alt_r", "alt_gr"},
+        "alt_l":   {"alt_l"},
+        "alt_r":   {"alt_r", "alt_gr"},
+        "ctrl":    {"ctrl", "ctrl_l", "ctrl_r"},
+        "ctrl_l":  {"ctrl_l"},
+        "ctrl_r":  {"ctrl_r"},
+        "shift":   {"shift", "shift_l", "shift_r"},
+        "shift_l": {"shift_l"},
+        "shift_r": {"shift_r"},
+        "cmd":     {"cmd", "cmd_l", "cmd_r"},
+    }
+
+    if name in families:
+        valid = families[name]
 
         def match(key):
-            if isinstance(key, keyboard.Key):
-                return key == special or key.name.rstrip("_lr") == base
-            return False
+            return isinstance(key, keyboard.Key) and key.name in valid
+        return match
+
+    special = getattr(keyboard.Key, name, None)
+    if special is not None:
+        def match(key):
+            return isinstance(key, keyboard.Key) and key == special
         return match
 
     target = keyboard.KeyCode.from_char(name)
@@ -101,9 +120,11 @@ class LocalWhisper:
             from faster_whisper import WhisperModel
         except ImportError:
             sys.exit("Local backend needs faster-whisper.  Run:  pip install faster-whisper")
-        # int8 runs well on CPU; set device="cuda" for an NVIDIA GPU.
+        # Runs on the CPU by default so it works on any machine (no CUDA needed).
+        # If you have an NVIDIA GPU *and* its CUDA libraries installed, you can
+        # change device to "cuda" for more speed.
         print(f"[VoxKey] loading local model '{cfg['model']}' (first run downloads it)...")
-        self.model = WhisperModel(cfg["model"], device="auto", compute_type="int8")
+        self.model = WhisperModel(cfg["model"], device="cpu", compute_type="int8")
         self.language = cfg["language"]
 
     def transcribe(self, audio: np.ndarray) -> str:
